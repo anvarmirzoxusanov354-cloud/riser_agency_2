@@ -1160,16 +1160,13 @@
       }
       renderChips();
 
-      const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzEyCP2ODnRZ58C11D9QdSR8bolNkJG9fRCX-hMNVjASFOJIzULQQGRVfSZuco1gww/exec';
       const contactForm = document.getElementById('contact-form');
       const feedback = document.getElementById('form-feedback');
-      const submitBtn = document.getElementById('submit-btn');
 
-      contactForm.addEventListener('submit', async (e) => {
+      contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('user-name').value.trim();
         const contact = document.getElementById('user-contact').value.trim();
-        const message = document.getElementById('user-message').value.trim();
 
         if (!name || !contact) {
           feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-[#e84a1a]/50 bg-[#e84a1a]/10 text-[#ffb199]';
@@ -1178,37 +1175,12 @@
         }
 
         const chosen = Array.from(selectedServices).join(', ');
-        const originalBtnHtml = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Yuborilmoqda...</span>';
-        feedback.className = 'hidden';
-
-        try {
-          await fetch(SHEETS_ENDPOINT, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              name,
-              contact,
-              services: chosen,
-              message
-            })
-          });
-
-          feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200';
-          feedback.textContent = `Rahmat, ${name}! So‘rovingiz (${chosen}) qabul qilindi. Tez orada ${contact} orqali bog‘lanamiz.`;
-          contactForm.reset();
-          selectedServices.clear();
-          selectedServices.add('Strategiya');
-          renderChips();
-        } catch (err) {
-          feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-[#e84a1a]/50 bg-[#e84a1a]/10 text-[#ffb199]';
-          feedback.textContent = 'Yuborishda xatolik yuz berdi. Internet aloqasini tekshirib, qayta urinib ko‘ring.';
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalBtnHtml;
-        }
+        feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200';
+        feedback.textContent = `Rahmat, ${name}! So‘rovingiz (${chosen}) qabul qilindi. Tez orada ${contact} orqali bog‘lanamiz.`;
+        contactForm.reset();
+        selectedServices.clear();
+        selectedServices.add('Strategiya');
+        renderChips();
       });
 
       // 4. Mobile menu toggle
