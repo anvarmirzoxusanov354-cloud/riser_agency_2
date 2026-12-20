@@ -691,6 +691,13 @@
             </div>
 
             <div>
+              <span class="block text-[12px] tracking-[0.06em] text-white/75 mb-3">Kimga yuborish? (Telegram)</span>
+              <div id="recipient-chips" class="flex flex-wrap gap-2">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <div>
               <label for="user-message" class="block text-[12px] tracking-[0.06em] text-white/75 mb-2">Loyiha haqida qisqacha</label>
               <textarea id="user-message" rows="3" placeholder="Brendingiz, maqsad yoki savolingiz..." class="w-full bg-transparent border-b border-white/20 focus:border-[#ff5c28] outline-none py-2.5 text-[15px] text-white placeholder:text-white/25 transition-colors resize-none"></textarea>
             </div>
@@ -702,7 +709,7 @@
                 <span>Ariza yuborish</span>
                 <span aria-hidden="true">↗</span>
               </button>
-              <span class="text-[12px] text-white/65">Ma’lumotlaringiz xavfsiz qabul qilinadi.</span>
+              <span class="text-[12px] text-white/65">Ariza tanlangan Telegram manzilga tayyor xabar bo‘lib ochiladi.</span>
             </div>
           </form>
         </div>
@@ -1160,6 +1167,32 @@
       }
       renderChips();
 
+      const RECIPIENTS = ['anvarmirzoxusanov', 'jabbarovd', 'xurwiyd'];
+      let selectedRecipient = RECIPIENTS[0];
+      const recipientChipsWrap = document.getElementById('recipient-chips');
+
+      function renderRecipientChips() {
+        if (!recipientChipsWrap) return;
+        recipientChipsWrap.innerHTML = RECIPIENTS.map((username) => {
+          const active = username === selectedRecipient;
+          return `
+            <button type="button" data-recipient="${username}" class="px-3.5 py-1.5 rounded-full text-[12.5px] border transition-all ${
+              active
+                ? 'bg-[#e84a1a] border-[#e84a1a] text-white'
+                : 'bg-transparent border-white/15 text-white/75 hover:border-white/40 hover:text-white'
+            }">@${username}</button>
+          `;
+        }).join('');
+
+        recipientChipsWrap.querySelectorAll('[data-recipient]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            selectedRecipient = chip.dataset.recipient;
+            renderRecipientChips();
+          });
+        });
+      }
+      renderRecipientChips();
+
       const contactForm = document.getElementById('contact-form');
       const feedback = document.getElementById('form-feedback');
 
@@ -1167,6 +1200,7 @@
         e.preventDefault();
         const name = document.getElementById('user-name').value.trim();
         const contact = document.getElementById('user-contact').value.trim();
+        const message = document.getElementById('user-message').value.trim();
 
         if (!name || !contact) {
           feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-[#e84a1a]/50 bg-[#e84a1a]/10 text-[#ffb199]';
@@ -1175,12 +1209,28 @@
         }
 
         const chosen = Array.from(selectedServices).join(', ');
-        feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200';
-        feedback.textContent = `Rahmat, ${name}! So‘rovingiz (${chosen}) qabul qilindi. Tez orada ${contact} orqali bog‘lanamiz.`;
-        contactForm.reset();
-        selectedServices.clear();
-        selectedServices.add('Strategiya');
-        renderChips();
+        const text =
+          `Salom! RISER agency saytidan yangi ariza:\n\n` +
+          `Ism: ${name}\n` +
+          `Aloqa: ${contact}\n` +
+          `Xizmatlar: ${chosen}\n` +
+          `Izoh: ${message || '-'}`;
+
+        const tgUrl = `https://t.me/${selectedRecipient}?text=${encodeURIComponent(text)}`;
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+
+        feedback.className = 'text-[13.5px] rounded-xl px-4 py-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 flex flex-wrap items-center justify-between gap-2';
+        feedback.innerHTML = '';
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = `Rahmat, ${name}! Arizangiz @${selectedRecipient} ga tayyor xabar bo‘lib ochildi.`;
+        const link = document.createElement('a');
+        link.href = tgUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'underline font-medium text-white hover:text-[#ff622e]';
+        link.textContent = 'Telegram’da ochish ↗';
+        feedback.appendChild(msgSpan);
+        feedback.appendChild(link);
       });
 
       // 4. Mobile menu toggle
